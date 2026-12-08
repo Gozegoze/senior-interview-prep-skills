@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senior Interview Prep demo</title>
+<meta name="claude:search" content="Interactive demo of an interview preparation method for a fictional senior growth role. Tabs walk through a company audit, field hypotheses, interviewer profiles, a 90-day plan, STAR answers adapted per interviewer and a post-interview debrief. Bilingual French and English, white page with red accents.">
+<style>
+  :root{color-scheme:light dark;--red:light-dark(#D7263D,#FF5A6E);--red-soft:light-dark(#FCE8EA,#3A1A1F);--ink:light-dark(#1A1A1A,#EDEDED);--mute:light-dark(#666,#A8A8A8);--line:light-dark(#E6E6E6,#333);--bg:light-dark(#FAFAF8,#141414);--card:light-dark(#fff,#1E1E1E)}
+  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{padding:28px 24px 0;max-width:1000px;margin:auto}
+  .badge{display:inline-block;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;letter-spacing:.03em}
+  h1{font-size:26px;margin:12px 0 4px}
+  .sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+  .lang{float:right;display:flex;gap:4px}
+  .lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+  .lang button.on{border-color:var(--red);color:var(--red);font-weight:700}
+  nav{max-width:1000px;margin:auto;padding:0 24px;display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{background:none;border:none;border-bottom:3px solid transparent;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--mute);white-space:nowrap}
+  nav button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+  main{max-width:1000px;margin:auto;padding:24px}
+  .step{font-size:12px;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  h2{font-size:20px;margin:4px 0 6px}
+  .why{background:var(--card);border-left:3px solid var(--red);padding:10px 14px;margin:0 0 18px;font-size:14px;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0;font-size:14px}
+  .kv span:last-child{font-weight:700}
+  .missing{color:var(--red)}
+  .q{background:var(--red-soft);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+  ul{padding-left:18px;margin:6px 0}
+  li{margin:4px 0;font-size:14px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+  .pills button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .pills button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .phase{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .phase b{color:var(--red)}
+  .small{font-size:13px;color:var(--mute)}
+  footer{max-width:1000px;margin:auto;padding:8px 24px 40px;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="lang"><button data-l="fr" class="on">FR</button><button data-l="en">EN</button></div>
+  <span class="badge" data-t="badge"></span>
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+</header>
+<nav id="tabs"></nav>
+<main id="panel"></main>
+<footer data-t="foot"></footer>
+
+<script>
+const T={
+fr:{
+ badge:"EXEMPLE FICTIF · entreprise, personnes et chiffres inventés",
+ title:"Exemplia Field : Head of Growth",
+ sub:"Ce que produit le skill pour un process. Exemplia Field est un SaaS imaginaire de planification d'interventions terrain, en série B.",
+ foot:"Démo du skill senior-interview-prep. Aucune donnée réelle.",
+ tabs:["1 · Audit","2 · Hypothèses","3 · Interlocuteurs","5 · Plan 90 jours","6 · STAR × persona","9 · Bilan"],
+ audit:{step:"Étape 1",h:"Audit entreprise et marché",why:"Les cases rouges sont les données introuvables. Elles ne sont pas un trou dans la préparation : elles deviennent des questions d'entretien.",
+  cards:[["Croissance",[["ARR annoncé","~12 M€"],["Croissance","non publiée"],["Dernière levée","Série B, 2025"]]],
+         ["Unit economics",[["Prix public","à partir de 49 €/tech/mois"],["CAC","non publié"],["Rétention nette","non publiée"]]],
+         ["Marché",[["Motion","sales-led, essai 14 j"],["Segments","PME et ETI services"],["Catalyseur","obligations de traçabilité"]]]],
+  qs:["Quelle part de l'ARR vient des ETI, et comment évolue-t-elle ?","Quel est le payback CAC sur le segment PME ?","Quelle est la rétention nette par cohorte ?"]},
+ hyp:{step:"Étape 2",h:"Hypothèses terrain",why:"Formulées pour être testées en entretien, pas pour avoir raison.",
+  items:["Je pense que l'onboarding est le frein principal, parce que 1 avis négatif sur 3 parle de la mise en route.","Je pense que les ETI achètent sur la conformité, parce que les avis positifs ETI citent les rapports d'audit.","Je pense que le concurrent principal gagne sur l'app mobile, parce que c'est le premier point de comparaison dans les avis.","Je pense que le marketing n'a pas de boucle avec le produit, parce que les nouveautés ne sont jamais annoncées côté clients."]},
+ who:{step:"Étape 3",h:"Profil des interlocuteurs",why:"Un registre par personne. Jamais deux fois le même.",
+  people:[["Claire, CEO (fictive)","Ancienne ingénieure. Parle systèmes et unit economics.","Parler diagnostics, boucles, métriques avancées.","Les grands mots sur la marque, les chiffres sans méthode.","Quel problème personne dans l'équipe ne peut résoudre aujourd'hui ?"],
+          ["Marc, CRO (fictif)","Vient du terrain commercial. Juge sur le pipeline.","Pipeline, taux de conversion par étape, cycle de vente.","« Le marketing fait de la notoriété. »","Où est la principale friction du funnel sur les ETI ?"],
+          ["Inès, TA (fictive)","Vérifie la cohérence et le fit.","Parcours lisible, un chiffre par compétence, motivation précise.","Une motivation générique.","Comment définissez-vous le succès à six mois ?"]],
+  lbl:["Profil","Comment lui parler","Ce qu'il ne veut pas entendre","Question à poser"]},
+ plan:{step:"Étape 5",h:"Plan 90 jours",why:"Comprendre, tester, décider. Les métriques sont fixées avant de lancer quoi que ce soit.",
+  pitch:["Ouverture : « Avant de construire, je veux comprendre pourquoi l'activation plafonne. »","Insight terrain : l'onboarding revient dans un avis négatif sur trois.","Structure : un mois de diagnostic, un mois de tests, un mois de décision.","Clôture : « Qu'est-ce qui, dans ce plan, vous paraît faux ? »"],
+  phases:[["Mois 1 · Comprendre","20 entretiens clients, audit du funnel, 3 hypothèses priorisées."],["Mois 2 · Tester","3 tests à faible coût. Métrique de succès écrite avant chaque test."],["Mois 3 · Décider","Ce qui passe à l'échelle, ce qu'on arrête, playbook v1."]]},
+ star:{step:"Étape 6",h:"Une même anecdote, quatre versions",why:"Les faits ne changent pas. L'angle et le registre changent selon l'interlocuteur.",
+  stories:["Activation de l'essai gratuit","Réorganisation de l'équipe"],
+  personas:["CEO","Hiring manager","CRO","TA"],
+  m:[["Diagnostic d'abord : la panne était à la frontière produit-marketing, à l'étape d'import. Trois tests, deux arrêtés en trois semaines. Activation J7 de 22 % à 31 %. Ce qui m'a surprise : le message n'était pas le problème.",
+      "Mon mandat : faire remonter l'activation sans perdre d'inscriptions. J'ai défini l'activation avec le produit, fait analyser 40 parcours, lancé trois tests. Résultat : 22 % → 31 %. C'est exactement votre enjeu sur l'essai de 14 jours.",
+      "Plus de comptes activés, c'est plus d'opportunités qualifiées pour les sales : +9 points d'activation sans baisse du volume. Ce que votre équipe peut reprendre : un seul critère d'activation partagé par tous.",
+      "Un projet growth mené avec le produit, chiffré : activation de 22 % à 31 % en un trimestre. C'est ce type de problème que je viens chercher chez vous."],
+     ["L'organisation ne suivait plus la stratégie : trois équipes sur le même segment. J'ai redessiné en deux pôles avec un seul responsable du pipeline. Ce qui ne marchait pas encore : le reporting, refait au trimestre suivant.",
+      "J'ai repris une équipe de 8 dans une réorg. J'ai mené 8 entretiens individuels, proposé deux pôles, accompagné un départ. Objectifs tenus les deux trimestres suivants.",
+      "Un seul interlocuteur pipeline côté marketing : les sales savaient enfin à qui parler. Délai de traitement des leads divisé par deux.",
+      "Une réorg menée sans perte de performance : objectifs tenus deux trimestres de suite. Un signal de fiabilité en période de changement."]]},
+ deb:{step:"Étape 9",h:"Bilan après l'entretien avec le CRO",why:"Chaque entretien enrichit la couche expérience pour le suivant (étape 10).",
+  cols:[["A fonctionné",["L'hypothèse ETI a ouvert 10 minutes de vraie discussion.","Le chiffre d'activation placé dans les 2 premières minutes."]],
+        ["N'a pas fonctionné",["Réponse sur la réorg trop longue, registre RH au lieu de pipeline.","Question sur le cycle de vente non posée."]],
+        ["Ce qu'on ne savait pas",["Le poste reprend aussi le partenariat revendeurs.","Un candidat interne est dans le process."]],
+        ["Ajustements",["Version CRO de la réorg : 3 phrases, chiffre en premier.","Préparer une anecdote sur les partenaires.","Ajouter la question revendeurs au catalogue."]]]}
+},
+en:{
+ badge:"FICTIONAL EXAMPLE · invented company, people and numbers",
+ title:"Exemplia Field: Head of Growth",
+ sub:"What the skill produces for one hiring process. Exemplia Field is an imaginary Series B SaaS for field-service scheduling.",
+ foot:"Demo of the senior-interview-prep skill. No real data.",
+ tabs:["1 · Audit","2 · Hypotheses","3 · Interviewers","5 · 90-day plan","6 · STAR × persona","9 · Debrief"],
+ audit:{step:"Step 1",h:"Company and market audit",why:"Red cells are data that could not be found. They are not a gap in the prep: they become interview questions.",
+  cards:[["Growth",[["Stated ARR","~€12M"],["Growth rate","not public"],["Last round","Series B, 2025"]]],
+         ["Unit economics",[["List price","from €49/tech/month"],["CAC","not public"],["Net retention","not public"]]],
+         ["Market",[["Motion","sales-led, 14-day trial"],["Segments","SMB and mid-market services"],["Catalyst","traceability requirements"]]]],
+  qs:["What share of ARR comes from mid-market, and how is it trending?","What is CAC payback on the SMB segment?","What is net retention by cohort?"]},
+ hyp:{step:"Step 2",h:"Field hypotheses",why:"Phrased to be tested in the interview, not to be right.",
+  items:["I think onboarding is the main blocker, because 1 in 3 negative reviews mentions getting started.","I think mid-market buys on compliance, because positive mid-market reviews cite audit reports.","I think the main competitor wins on its mobile app, because it is the first comparison point in reviews.","I think marketing has no loop with product, because new features are never announced to customers."]},
+ who:{step:"Step 3",h:"Interviewer profiles",why:"One register per person. Never the same one twice.",
+  people:[["Claire, CEO (fictional)","Former engineer. Talks systems and unit economics.","Talk diagnostics, loops, leading metrics.","Big words about brand, numbers without method.","What problem can no one on the team solve today?"],
+          ["Marc, CRO (fictional)","Came up through sales. Judges on pipeline.","Pipeline, stage conversion, sales cycle.","\"Marketing does awareness.\"","Where is the main funnel friction in mid-market?"],
+          ["Ines, TA (fictional)","Checks coherence and fit.","A readable path, one number per skill, a specific motivation.","A generic motivation.","How do you define success at six months?"]],
+  lbl:["Profile","How to talk to them","What they don't want to hear","Question to ask"]},
+ plan:{step:"Step 5",h:"90-day plan",why:"Understand, test, decide. Metrics are set before anything launches.",
+  pitch:["Opening: \"Before building, I want to understand why activation plateaus.\"","Field insight: onboarding comes up in one negative review out of three.","Structure: one month to diagnose, one to test, one to decide.","Close: \"What in this plan looks wrong to you?\""],
+  phases:[["Month 1 · Understand","20 customer interviews, funnel audit, 3 prioritized hypotheses."],["Month 2 · Test","3 low-cost tests. Success metric written before each one."],["Month 3 · Decide","What scales, what stops, playbook v1."]]},
+ star:{step:"Step 6",h:"One story, four versions",why:"The facts don't change. The angle and register change with the interviewer.",
+  stories:["Free-trial activation","Team reorganization"],
+  personas:["CEO","Hiring manager","CRO","TA"],
+  m:[["Diagnosis first: the failure sat at the product-marketing border, in the import step. Three tests, two stopped within three weeks. Day-7 activation from 22% to 31%. What surprised me: the message was never the problem.",
+      "My mandate: lift activation without losing sign-ups. I defined activation with product, had 40 journeys reviewed, ran three tests. Result: 22% to 31%. That is exactly your challenge on the 14-day trial.",
+      "More activated accounts means more qualified opportunities for sales: +9 points of activation with no drop in volume. What your team can reuse: one activation definition shared by everyone.",
+      "A growth project run with product, with numbers: activation from 22% to 31% in a quarter. That is the kind of problem I'm looking for with you."],
+     ["The org no longer matched the strategy: three teams on the same segment. I redesigned it into two pods with one pipeline owner. What still didn't work: reporting, rebuilt the next quarter.",
+      "I took over a team of 8 during a reorg. I ran 8 one-to-ones, proposed two pods, handled one departure. Targets met the next two quarters.",
+      "One pipeline contact in marketing: sales finally knew who to talk to. Lead handling time cut in half.",
+      "A reorg with no loss of performance: targets met two quarters in a row. A reliability signal in times of change."]]},
+ deb:{step:"Step 9",h:"Debrief after the CRO interview",why:"Each interview enriches the experience layer for the next one (step 10).",
+  cols:[["Worked",["The mid-market hypothesis opened 10 minutes of real discussion.","Activation number placed in the first 2 minutes."]],
+        ["Didn't work",["Reorg answer too long, HR register instead of pipeline.","Sales-cycle question not asked."]],
+        ["What we didn't know",["The role also covers the reseller channel.","An internal candidate is in the process."]],
+        ["Adjustments",["CRO version of the reorg: 3 sentences, number first.","Prepare a partner story.","Add the reseller question to the catalog."]]]}
+}};
+let L="fr",tab=0,story=0,persona=0;
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function head(o){return `<div class="step">${o.step}</div><h2>${o.h}</h2><p class="why">${o.why}</p>`}
+const views=[
+ d=>head(d.audit)+`<div class="grid">${d.audit.cards.map(c=>`<div class="card"><h3>${c[0]}</h3>${c[1].map(k=>`<div class="kv"><span>${k[0]}</span><span class="${/non pub|not pub/.test(k[1])?'missing':''}">${k[1]}</span></div>`).join("")}</div>`).join("")}</div><h3 style="margin-top:20px">${L=="fr"?"Questions issues des données manquantes":"Questions from missing data"}</h3>${d.audit.qs.map(q=>`<div class="q">${q}</div>`).join("")}`,
+ d=>head(d.hyp)+`<div class="card"><ul>${d.hyp.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`,
+ d=>head(d.who)+`<div class="grid">${d.who.people.map(p=>`<div class="card"><h3>${p[0]}</h3>${p.slice(1).map((x,i)=>`<p class="small" style="margin:8px 0 2px"><b>${d.who.lbl[i]}</b></p><div style="font-size:14px">${esc(x)}</div>`).join("")}</div>`).join("")}</div>`,
+ d=>head(d.plan)+`<div class="card"><h3>${L=="fr"?"Pitch oral en 4 temps":"4-beat verbal pitch"}</h3><ul>${d.plan.pitch.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div><div style="margin-top:12px">${d.plan.phases.map(p=>`<div class="phase"><b>${p[0]}</b><span>${p[1]}</span></div>`).join("")}</div>`,
+ d=>head(d.star)+`<div class="small">${L=="fr"?"Anecdote":"Story"}</div><div class="pills" id="ps">${d.star.stories.map((s,i)=>`<button data-s="${i}" class="${i==story?'on':''}">${s}</button>`).join("")}</div><div class="small">${L=="fr"?"Interlocuteur":"Interviewer"}</div><div class="pills" id="pp">${d.star.personas.map((s,i)=>`<button data-p="${i}" class="${i==persona?'on':''}">${s}</button>`).join("")}</div><div class="card" style="font-size:15px">${d.star.m[story][persona]}</div>`,
+ d=>head(d.deb)+`<div class="grid">${d.deb.cols.map(c=>`<div class="card"><h3>${c[0]}</h3><ul>${c[1].map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`
+];
+function render(){
+ const d=T[L];document.documentElement.lang=L;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=d[e.dataset.t]);
+ $("#tabs").innerHTML=d.tabs.map((t,i)=>`<button data-i="${i}" class="${i==tab?'on':''}">${t}</button>`).join("");
+ $("#panel").innerHTML=views[tab](d);
+ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l==L));
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.l){L=b.dataset.l}
+ else if(b.dataset.i!==undefined){tab=+b.dataset.i}
+ else if(b.dataset.s!==undefined){story=+b.dataset.s}
+ else if(b.dataset.p!==undefined){persona=+b.dataset.p}
+ else return; render();
+});
+render();
+</script>
+</body>
+</html>
